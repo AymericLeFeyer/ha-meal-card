@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1 - 2026-12-05
+
+### Fixes
+- **Recipe photos (Mealie)**: a recipe whose picture Mealie stores without an image key (e.g. recipes imported or migrated into Mealie) now shows its photo too; it is loaded without the cache buster, and a recipe with no picture at all still keeps the drawn plate.
+
 ## 1.2.0 - 2026-12-05
 
 ### Features

@@ -108,7 +108,7 @@ export const mlFromMealie = (resp, source) =>
         // What editing needs: the entry's id (update_mealplan, delete_mealplan) and its recipe's.
         id: e.mealplan_id ?? e.id ?? null,
         recipe: r.recipe_id ?? r.id ?? null,
-        // The recipe's picture in Mealie (its image key, null without one): the photo shown in place of the plate.
+        // The recipe's image key in Mealie (null without one): the photo's cache buster.
         image: r.image ? String(r.image) : null,
         course: t.course,
         text,
@@ -118,11 +118,15 @@ export const mlFromMealie = (resp, source) =>
 
 // The photo of a Mealie recipe (#18), served by Mealie itself at `base` (the `mealie_url` option: Home Assistant does
 // not tell the frontend where Mealie is): its small picture for a plate of `size` px, the larger one beyond 40 px.
-// Null without a base, a recipe or a picture (a note-only meal keeps its drawn plate).
+// The image key, when Mealie has one, is the cache buster. A recipe can have its picture on disk with no image key
+// (e.g. recipes imported or migrated into Mealie), so the photo is still tried without one: a recipe with no picture
+// at all answers 404, and the <img> is then removed, the drawn plate showing again.
+// Null without a base or a recipe (a note-only meal keeps its drawn plate).
 export const mlRecipePhoto = (base, meal, size) => {
-  if (typeof base !== "string" || !/^https?:\/\/[^\s"'<>]+$/i.test(base.trim()) || !meal?.recipe || !meal.image) return null;
+  if (typeof base !== "string" || !/^https?:\/\/[^\s"'<>]+$/i.test(base.trim()) || !meal?.recipe) return null;
   const file = size > 40 ? "min-original" : "tiny-original";
-  return `${base.trim().replace(/\/+$/, "")}/api/media/recipes/${encodeURIComponent(meal.recipe)}/images/${file}.webp?v=${encodeURIComponent(meal.image)}`;
+  const url = `${base.trim().replace(/\/+$/, "")}/api/media/recipes/${encodeURIComponent(meal.recipe)}/images/${file}.webp`;
+  return meal.image ? `${url}?v=${encodeURIComponent(meal.image)}` : url;
 };
 
 // The recipes of Mealie's get_recipes response ({ recipes: { items } }), at most `limit`.

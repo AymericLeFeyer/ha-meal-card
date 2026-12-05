@@ -210,10 +210,17 @@ test("recipe photos (#18): with mealie_url, the recipe's own photo in the plate;
   const html = card.shadowRoot.innerHTML;
   const pics = html.match(/<img class="pic"[^>]*>/g) || [];
   assert.ok(pics.length > 0);
-  assert.ok(pics.every((p) => /src="https:\/\/mealie\.example\.com\/api\/media\/recipes\/r\d+\/images\/(min|tiny)-original\.webp\?v=k\d+"/.test(p)), pics.join("\n"));
+  // Every photo is the recipe's own picture in Mealie, with its image key as the cache buster (`?v=`) when it has one.
+  // The mock's r1 has no image key (`image: null`, see hass.mjs): Mealie can keep a recipe's picture on disk without
+  // one (e.g. recipes imported or migrated into Mealie), so its photo is loaded with no cache buster rather than
+  // dropped; a recipe with no picture at all answers 404 and the photo is removed (mlBindPhotos).
+  assert.ok(pics.every((p) => /src="https:\/\/mealie\.example\.com\/api\/media\/recipes\/r\d+\/images\/(min|tiny)-original\.webp(\?v=k\d+)?"/.test(p)), pics.join("\n"));
+  assert.ok(pics.some((p) => /src="[^"]*\/recipes\/r1\/images\/(min|tiny)-original\.webp"/.test(p)), "r1, without an image key, still gets its photo, with no cache buster");
+  assert.ok(pics.some((p) => /\?v=k\d+"/.test(p)), "a recipe with an image key keeps it as the cache buster");
   assert.match(html, /class="day[^"]*"[^>]*>.*?<span class="dish-pic">/, "a day of the week with its photo");
-  // A recipe without a picture keeps the drawn plate.
-  assert.equal(ml.mlRecipePhoto("https://m", { recipe: "r1", image: null }, 28), null);
+  // A recipe with no image key (its picture may still be on disk) is tried without the cache buster.
+  assert.equal(ml.mlRecipePhoto("https://m", { recipe: "r1", image: null }, 28), "https://m/api/media/recipes/r1/images/tiny-original.webp");
+  assert.equal(ml.mlRecipePhoto("https://m/", { recipe: "r1" }, 72), "https://m/api/media/recipes/r1/images/min-original.webp");
   assert.equal(ml.mlRecipePhoto("https://m", { recipe: null, image: "k" }, 28), null, "a note-only meal");
   assert.equal(ml.mlRecipePhoto('javascript:alert(1)"', { recipe: "r", image: "k" }, 28), null);
   // recipe_images: false turns them off; the mini card's chip gets a thumbnail.
