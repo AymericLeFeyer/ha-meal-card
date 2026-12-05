@@ -37,7 +37,8 @@ A Lovelace card for **the week's meal plan** and the **shopping list**: tonight'
 
 ## Features
 
-- **Tonight first**: tonight's dinner in big, with a plate drawn in colours picked from the dish's name, its time and its servings; *Nothing planned for tonight* when the plan has no dinner today
+- **The next meal first**: until `lunch_until` (14:00 by default) today's lunch in big with tonight's dinner on a line under it, then tonight's dinner in big, with a plate drawn in colours picked from the dish's name, its time and its servings; *Nothing planned for tonight* when the plan has no dinner today
+- **Lunch and dinner in the week**: when a lunch is planned in the days shown, each day has a lunch plate above its dinner plate (one plate a day otherwise)
 - **Today's lunch** on a line, with its time
 - **Recipe photos (Mealie)**: with `mealie_url`, the recipe's own photo sits in the plate — tonight's dinner, today's lunch, each day of the week, the editing popup's recipes and the mini card's chip; a recipe whose picture Mealie stores without an image key (e.g. imported recipes) shows it too; a note-only meal, a recipe without a picture or a photo that cannot load keep the drawn plate ([#18](https://github.com/juju35/ha-meal-card/issues/18))
 - **The week as plates**: Monday to Sunday (or the next 7 days), a plate per day, today marked, the past faded, a dashed plate when nothing is planned; hover a day for its meals; tomorrow's dinner under it
@@ -113,13 +114,14 @@ type: custom:meal-mini-card
 | `shopping_list` | string | the first shopping list found | A `todo` entity |
 | `title` | string | `Meals` | Both: card title |
 | `show_title` | boolean | `true` | Both: show the title |
-| `show_subtitle` | boolean | `true` | Both: today's lunch (else tomorrow's dinner) under the title |
+| `show_subtitle` | boolean | `true` | Both: tonight's dinner while today's lunch is shown in big, else tomorrow's meal, under the title |
 | `navigation_path` | string | | Both: a tap on the header opens this dashboard path |
 | `days` | string | `week` | `week` (Monday to Sunday) or `next7` (from today) |
 | `show_week` | boolean | `true` | The week as plates |
 | `show_shopping` | boolean | `true` | The shopping list |
 | `shopping_limit` | number | `8` | How many items of the shopping list are shown |
 | `mealie_url` | string | | Both: the address where your browser reaches Mealie (`https://mealie.example.com`), for the recipes' photos — Home Assistant does not tell the frontend where Mealie is. Use an `https` address when Home Assistant is served over `https` (the browser blocks an `http` picture there) |
+| `lunch_until` | string | `14:00` | Both: until this time (`HH:MM`), today's lunch is the meal shown in big (on the mini card's chip) and tonight's dinner on a line under it; after it, tonight's dinner |
 | `recipe_images` | boolean | `true` | Both: with `mealie_url`, the recipe's photo in place of the drawn plate (`false`: always the drawn plate) |
 | `edit` | boolean | `true` | Both: with Mealie, a tap on a day of the week opens the editing popup (`false`: read only) |
 | `illustration` | boolean | `true` | Both: the illustrated header (`false`: the classic header) |

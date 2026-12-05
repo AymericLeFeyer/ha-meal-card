@@ -116,6 +116,16 @@ export const mlFromMealie = (resp, source) =>
     })
     .filter(Boolean);
 
+// The time `hhmm` ("HH:MM" or "HH:MM:SS", as the editor's time picker gives it) on the day of `now`, in ms; `fallback`
+// when it is not a valid time.
+export const mlAt = (now, hhmm, fallback) => {
+  const re = /^([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?$/;
+  const m = re.exec(String(hhmm ?? "").trim()) || re.exec(fallback);
+  const d = new Date(now);
+  d.setHours(Number(m[1]), Number(m[2]), 0, 0);
+  return d.getTime();
+};
+
 // The photo of a Mealie recipe (#18), served by Mealie itself at `base` (the `mealie_url` option: Home Assistant does
 // not tell the frontend where Mealie is): its small picture for a plate of `size` px, the larger one beyond 40 px.
 // The image key, when Mealie has one, is the cache buster. A recipe can have its picture on disk with no image key
