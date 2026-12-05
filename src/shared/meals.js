@@ -139,6 +139,22 @@ export const mlRecipePhoto = (base, meal, size) => {
   return meal.image ? `${url}?v=${encodeURIComponent(meal.image)}` : url;
 };
 
+// A photo that does not load (Mealie unreachable from the browser, http behind an https Home Assistant, a recipe with
+// no picture at all…) is removed, and its address remembered so that the next renders draw the plate without asking
+// Mealie again (until the page is reloaded).
+export const mlPhotoFailed = new Set();
+export const mlBindPhotos = (root) => {
+  for (const img of root?.querySelectorAll?.("img.pic") || [])
+    img.addEventListener?.(
+      "error",
+      () => {
+        mlPhotoFailed.add(img.getAttribute?.("src"));
+        img.remove();
+      },
+      { once: true },
+    );
+};
+
 // The recipes of Mealie's get_recipes response ({ recipes: { items } }), at most `limit`.
 export const mlRecipes = (resp, limit = 6) => {
   const r = resp?.recipes;

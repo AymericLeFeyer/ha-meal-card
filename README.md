@@ -39,7 +39,6 @@ A Lovelace card for **the week's meal plan** and the **shopping list**: tonight'
 
 - **The next meal first**: until `lunch_until` (14:00 by default) today's lunch in big with tonight's dinner on a line under it, then tonight's dinner in big, with a plate drawn in colours picked from the dish's name, its time and its servings; *Nothing planned for tonight* when the plan has no dinner today
 - **Lunch and dinner in the week**: when a lunch is planned in the days shown, each day has a lunch plate above its dinner plate (one plate a day otherwise)
-- **Today's lunch** on a line, with its time
 - **Recipe photos (Mealie)**: with `mealie_url`, the recipe's own photo sits in the plate — tonight's dinner, today's lunch, each day of the week, the editing popup's recipes and the mini card's chip; a recipe whose picture Mealie stores without an image key (e.g. imported recipes) shows it too; a note-only meal, a recipe without a picture or a photo that cannot load keep the drawn plate ([#18](https://github.com/juju35/ha-meal-card/issues/18))
 - **The week as plates**: Monday to Sunday (or the next 7 days), a plate per day, today marked, the past faded, a dashed plate when nothing is planned; hover a day for its meals; tomorrow's dinner under it
 - **The shopping list to tick off**: what is left to buy first, by aisle when the items carry one, then what was bought, struck through; a tap ticks an item off (or puts it back) on the to-do list
@@ -137,6 +136,12 @@ type: custom:meal-mini-card
 | <img src="https://raw.githubusercontent.com/juju35/ha-meal-card/main/screenshots/ml-planned.png" alt="Dinner planned" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-meal-card/main/screenshots/ml-unplanned.png" alt="Nothing tonight" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-meal-card/main/screenshots/ml-done.png" alt="Next 7 days" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-meal-card/main/screenshots/ml-planned-dark.png" alt="Dinner planned, dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-meal-card/main/screenshots/ml-unplanned-dark.png" alt="Nothing tonight, dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-meal-card/main/screenshots/ml-done-dark.png" alt="Next 7 days, dark" width="400"> |
 
+**Lunchtime**: before `lunch_until` (14:00 by default), today's lunch in big and tonight's dinner on a line under it; a lunch and a dinner plate a day in the week.
+
+| Lunchtime | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-meal-card/main/screenshots/ml-lunch.png" alt="Lunchtime" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-meal-card/main/screenshots/ml-lunch-dark.png" alt="Lunchtime, dark" width="400"> |
+
 | Narrow | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-meal-card/main/screenshots/ml-narrow.png" alt="Narrow" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-meal-card/main/screenshots/ml-narrow-dark.png" alt="Narrow, dark" width="300"> |
@@ -160,6 +165,10 @@ type: custom:meal-mini-card
 |---|---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-meal-card/main/screenshots/ml-mini-planned.png" alt="Mini, dinner planned" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-meal-card/main/screenshots/ml-mini-unplanned.png" alt="Mini, nothing tonight" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-meal-card/main/screenshots/ml-mini-zoom.png" alt="Mini, zoomed in" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-meal-card/main/screenshots/ml-mini-planned-dark.png" alt="Mini, dinner planned, dark" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-meal-card/main/screenshots/ml-mini-unplanned-dark.png" alt="Mini, nothing tonight, dark" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-meal-card/main/screenshots/ml-mini-zoom-dark.png" alt="Mini, zoomed in, dark" width="400"> |
+
+| Lunchtime | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-meal-card/main/screenshots/ml-mini-lunch.png" alt="Mini, lunchtime" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-meal-card/main/screenshots/ml-mini-lunch-dark.png" alt="Mini, lunchtime, dark" width="320"> |
 
 | Cooking animation | Dark |
 |---|---|

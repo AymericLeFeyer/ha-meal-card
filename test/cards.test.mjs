@@ -277,6 +277,42 @@ test("the week keeps one plate a day when no lunch is planned", async () => {
   assert.doesNotMatch(card.shadowRoot.innerHTML, /<span class="pair">/);
 });
 
+test("lunch until, edge cases: no dinner tonight gives tomorrow's meal; a breakfast-only day keeps its plate", async () => {
+  const morning = load({ now: new Date(2026, 5, 25, 11, 0).getTime() });
+  const card = new morning.cards["meal-card"]();
+  card.attachShadow();
+  const nodes = {};
+  card.shadowRoot.querySelector = (s) => (nodes[s] ||= fakeNode());
+  card.setConfig({ type: "custom:meal-card" });
+  card.hass = makeHass({ plan: [[0, "lunch", "Pea soup", "", ""], [1, "dinner", "Pizza", "", ""], [2, "breakfast", "Pancakes", "", ""]] });
+  await settle();
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /<span class="lbl">This lunchtime<\/span><span class="dish">Pea soup<\/span>/);
+  // No dinner tonight: no empty subtitle, tomorrow's meal instead (the status says there is nothing tonight).
+  assert.match(html, /<div class="subt">Tomorrow: Pizza<\/div>/);
+  assert.doesNotMatch(html, /class="rl">Tonight</);
+  // The breakfast-only day: an empty lunch plate and the breakfast in the dinner's place, not two empty plates.
+  const cell = html.slice(html.indexOf(`data-day="${day(2)}"`), html.indexOf("</button>", html.indexOf(`data-day="${day(2)}"`)));
+  assert.match(cell, /<span class="pair">/);
+  assert.equal((cell.match(/stroke-dasharray/g) || []).length, 1, cell);
+});
+
+test("a recipe photo that failed to load is not asked again: the drawn plate instead", async () => {
+  const card = await make("meal-card", { mealie_url: "https://mealie.example.com" }, makeHass());
+  const src = (card.shadowRoot.innerHTML.match(/<img class="pic" src="([^"]+)"/) || [])[1];
+  assert.ok(src);
+  // The <img>'s error: it is removed and its address remembered.
+  const img = { getAttribute: () => src, addEventListener(type, fn) { this.fn = fn; }, remove() { this.removed = true; } };
+  ml.mlBindPhotos({ querySelectorAll: () => [img] });
+  img.fn();
+  assert.ok(img.removed);
+  card._sig = null;
+  card._render();
+  assert.ok(!card.shadowRoot.innerHTML.includes(`src="${src}"`), "the failed photo is not in the card any more");
+  assert.match(card.shadowRoot.innerHTML, /<img class="pic"/, "the other photos stay");
+  ml.mlPhotoFailed.clear();
+});
+
 test("the dark theme darkens the plates and the kitchen", async () => {
   const card = await make("meal-card", {}, makeHass({ themes: { darkMode: true } }));
   assert.match(card.shadowRoot.innerHTML, /<ha-card class="lvl-planned dk">/);

@@ -23,10 +23,6 @@ const ML_FOOD = ["#f59f00", "#e8590c", "#7cb87a", "#ffd43b", "#e03131", "#ffa94d
 // when the photo cannot load (mlBindPhotos takes the picture away).
 const mlDish = (name, size, url) =>
   url ? `<span class="dish-pic">${mlPlate(name, size)}<img class="pic" src="${rcEsc(url)}" alt="" loading="lazy" decoding="async"></span>` : mlPlate(name, size);
-// A photo that does not load (Mealie unreachable from the browser, http behind an https Home Assistant…) is removed.
-const mlBindPhotos = (root) => {
-  for (const img of root?.querySelectorAll?.("img.pic") || []) img.addEventListener?.("error", () => img.remove(), { once: true });
-};
 
 // A plate seen from above, its food in colours picked from the dish's name (the same dish, the same plate); an empty
 // day is a dashed circle.
@@ -380,16 +376,17 @@ class MealCard extends RcCard {
     }
   }
 
-  // Under the title, the meal not shown in big: tonight's dinner while lunch is, else tomorrow's.
+  // Under the title, the meal not shown in big: tonight's dinner while lunch is, else (or without a dinner) tomorrow's.
   _sub(m) {
-    if (m.noon && m.lunch) return m.tonight ? this._t("chip_tonight", { v: m.tonight.name }) : "";
+    if (m.noon && m.lunch && m.tonight) return this._t("chip_tonight", { v: m.tonight.name });
     return m.tomorrow ? this._t("tomorrow_meal", { v: m.tomorrow.name }) : "";
   }
 
   // The recipe's photo for a plate of `size` px (`mealie_url` set, `recipe_images` not false), else null.
   _photo(meal, size) {
     const c = this._config;
-    return c.recipe_images === false ? null : mlRecipePhoto(c.mealie_url, meal, size);
+    const url = c.recipe_images === false ? null : mlRecipePhoto(c.mealie_url, meal, size);
+    return url && !mlPhotoFailed.has(url) ? url : null;
   }
 
   _meta(meal) {
@@ -417,14 +414,15 @@ class MealCard extends RcCard {
   // The days shown, a plate each (dashed when nothing is planned), today marked, the past faded.
   _week(m) {
     if (this._config.show_week === false) return "";
-    // Lunch and dinner each get a plate when a lunch is planned in the days shown; else one plate a day.
+    // Lunch and dinner each get a plate when a lunch is planned in the days shown; else one plate a day. A day with
+    // neither (only a breakfast or a side) shows that meal in the dinner's place rather than two empty plates.
     const two = m.days.some((d) => d.slots.lunch);
     const cells = m.days
       .map((d) => {
         const title = d.meals.length ? d.meals.map((x) => `${this._t(x.type)}: ${x.name}`).join("\n") : this._t("nothing_day");
         const cls = `day${d.today ? " today" : ""}${d.past ? " past" : ""}`;
         const plate = (meal, size) => mlDish(meal?.name, size, this._photo(meal, size));
-        const plates = two ? `<span class="pair">${plate(d.slots.lunch, 24)}${plate(d.slots.dinner, 24)}</span>` : plate(d.main, 28);
+        const plates = two ? `<span class="pair">${plate(d.slots.lunch, 24)}${plate(d.slots.dinner || (d.slots.lunch ? null : d.main), 24)}</span>` : plate(d.main, 28);
         const inner = `<span class="dn">${rcEsc(this._weekday(d.t))}</span>${plates}`;
         // Editable (Mealie): a day opens the editing popup.
         if (m.edit) return `<button class="${cls}" data-day="${d.key}" data-k="day-${d.key}" title="${rcEsc(title)}" aria-label="${rcEsc(this._t("edit_day", { v: this._dayName(d.t) }))}">${inner}</button>`;
